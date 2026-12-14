@@ -531,29 +531,37 @@ function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, newSession) => {
-      setSession(newSession);
-      setAdminProfile(null);
-      setIsCheckingAdmin(Boolean(newSession));
+    } = 
+supabase.auth.onAuthStateChange((event, newSession) => {
+  setSession(newSession);
 
-      if (event === "USER_UPDATED") {
-        setAuthRevision((revision) => revision + 1);
-      }
+  // Only reverify when authentication or user details actually change.
+  if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+    setAdminProfile(null);
+    setIsCheckingAdmin(Boolean(newSession));
+    setAuthRevision((revision) => revision + 1);
+  }
 
-      if (event === "PASSWORD_RECOVERY") {
-        setIsPasswordRecovery(true);
-        setShowAuth(false);
-        return;
-      }
+  // Password recovery
+  if (event === "PASSWORD_RECOVERY") {
+    setIsPasswordRecovery(true);
+    setShowAuth(false);
+    return;
+  }
 
-      if (event === "SIGNED_OUT") {
-        setIsPasswordRecovery(false);
-      }
+  // Sign out
+  if (event === "SIGNED_OUT") {
+    setAdminProfile(null);
+    setIsCheckingAdmin(false);
+    setIsPasswordRecovery(false);
+    setShowAuth(false);
+  }
 
-      if (newSession) {
-        setShowAuth(false);
-      }
-    });
+  if (newSession && event === "SIGNED_IN") {
+    setShowAuth(false);
+  }
+});
+
 
     return () => {
       isMounted = false;

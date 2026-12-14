@@ -80,13 +80,15 @@ const fieldStyle = {
   width: "100%",
   boxSizing: "border-box",
   padding: "12px",
-  border: "1px solid #dfc9ce",
+  border: "1px solid var(--dash-border, #dfc9ce)",
   borderRadius: "8px",
-  background: "var(--input-bg, var(--card-bg, #fff))",
-  color: "var(--text-primary, #333)",
+  background: "var(--dash-input, #ffffff)",
+  color: "var(--dash-input-text, #40343a)",
   fontSize: "14px",
   fontFamily: "inherit",
+  colorScheme: "inherit",
 };
+
 
 const labelStyle = {
   display: "flex",
