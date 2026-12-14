@@ -80,15 +80,13 @@ const fieldStyle = {
   width: "100%",
   boxSizing: "border-box",
   padding: "12px",
-  border: "1px solid var(--dash-border, #dfc9ce)",
+  border: "1px solid #dfc9ce",
   borderRadius: "8px",
-  background: "var(--dash-input, #ffffff)",
-  color: "var(--dash-input-text, #40343a)",
+  background: "var(--input-bg, var(--card-bg, #fff))",
+  color: "var(--text-primary, #333)",
   fontSize: "14px",
   fontFamily: "inherit",
-  colorScheme: "inherit",
 };
-
 
 const labelStyle = {
   display: "flex",
@@ -246,6 +244,7 @@ function CustomerDashboard({ customerName = "Customer", onLogout }) {
   });
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     try {
       return window.localStorage.getItem("bh-customer-theme") === "dark"
@@ -386,6 +385,7 @@ function CustomerDashboard({ customerName = "Customer", onLogout }) {
   }
 
   function navigateToPage(page) {
+    setIsMobileMenuOpen(false);
     if (!pageInfo[page] || page === activePage) return;
 
     window.history.pushState(
@@ -3818,8 +3818,16 @@ function CustomerDashboard({ customerName = "Customer", onLogout }) {
     <div
       className={`customer-dashboard theme-${theme} ${
         isSidebarCollapsed ? "sidebar-collapsed" : ""
-      }`}
+      } ${isMobileMenuOpen ? "mobile-menu-open" : ""}`}
     >
+      {isMobileMenuOpen && (
+        <button
+          type="button"
+          className="customer-mobile-menu-backdrop"
+          aria-label="Close customer menu"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
       <aside className="customer-sidebar">
         <a href="#customer-home" className="customer-brand">
           <div className="brand-logo">BH</div>
@@ -3846,7 +3854,7 @@ function CustomerDashboard({ customerName = "Customer", onLogout }) {
 
         <div className="customer-menu-heading">CUSTOMER MENU</div>
 
-        <nav className="customer-navigation" aria-label="Customer navigation">
+        <nav id="customer-navigation" className="customer-navigation" aria-label="Customer navigation">
           {menuItems.map((item) => (
             <button
               key={item.id}
@@ -3878,6 +3886,16 @@ function CustomerDashboard({ customerName = "Customer", onLogout }) {
 
       <main className="customer-main" id="customer-home">
         <header className="customer-topbar">
+          <button
+            type="button"
+            className="customer-mobile-menu-button"
+            aria-label={isMobileMenuOpen ? "Close customer menu" : "Open customer menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="customer-navigation"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+          </button>
           <div>
             <p>BH COLLECTIONS / CUSTOMER PORTAL</p>
             <h2>{currentPage.title}</h2>
